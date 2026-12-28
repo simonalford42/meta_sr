@@ -8,7 +8,8 @@
 #SBATCH --time=24:00:00
 #SBATCH --requeue
 # usage: sbatch --array=0-N pitpo.sbatch OUT_DIR domain:P1 domain:P2 ...
-# Each task first runs a 48-candidate smoke test (enough to trigger one online training step).
+# Each task first runs a 20-candidate smoke test. Upstream does no training for the first 200
+# candidates, so online training is checked at the end of the real run instead.
 set -uo pipefail
 REPO=/home/sca63/meta_sr; W=$REPO/data/baseline_weights; HERE=$REPO/scripts/lsrsynth_baselines
 OUT=$(realpath -m "$1"); shift
@@ -25,12 +26,11 @@ run() { ~/.conda/envs/pitpo/bin/python "$HERE/pitpo_run.py" "$1" --domain "$dom"
         --model "$W/hf/Meta-Llama-3.1-8B-Instruct" --gpu "${CUDA_VISIBLE_DEVICES:-0}" --max-samples "$2"; }
 if [ ! -f "$R/SMOKE_OK" ]; then
     S=$OUT/smoke/${prob}_$SLURM_JOB_ID; mkdir -p "$S"
-    (run "$S" 48) > "$S/train.out" 2>&1
+    (run "$S" 20) > "$S/train.out" 2>&1
     valid=$(grep -c '"score": -' "$S/candidates/$prob.jsonl")
-    trained=$(python3 -c "import glob,json;print(json.load(open(glob.glob('$S/logs/*/time_summary.json')[0]))['num_grpo_trainings'])" 2>/dev/null)
-    echo "smoke: valid=$valid trainings=${trained:-0} $(date)"
-    [ "${valid:-0}" -ge 5 ] && [ "${trained:-0}" -ge 1 ] || { echo "SMOKE FAILED"; tail -60 "$S/train.out"; exit 1; }
+    echo "smoke: valid=$valid $(date)"
+    [ "${valid:-0}" -ge 5 ] || { echo "SMOKE FAILED"; tail -60 "$S/train.out"; exit 1; }
     touch "$R/SMOKE_OK"
 fi
 (run "$R" 2500) > "$R/train_$SLURM_JOB_ID.out" 2>&1; rc=$?
-echo "finished rc=$rc $(date)"; exit $rc
+echo "finished rc=$rc $(grep "#GRPO trainings" "$R/train_$SLURM_JOB_ID.out") $(date)"; exit $rc
