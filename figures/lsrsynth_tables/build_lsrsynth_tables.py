@@ -56,14 +56,25 @@ def rates(runs, method, split, key):
     return out | {"overall": 100 * np.mean([np.mean(v) for v in per.values()])}
 
 
+LOW, MID, HIGH = (np.array(c, float) for c in ((244, 165, 110), (250, 250, 250), (110, 170, 220)))
+
+
+def shade(x, lo, hi):
+    """Orange (column min) -> white (midpoint) -> blue (column max)."""
+    t = 2 * (x - lo) / (hi - lo) - 1 if hi > lo else 0
+    rgb = MID + abs(t) * ((HIGH if t > 0 else LOW) - MID)
+    return r"\cellcolor[HTML]{" + "".join(f"{int(round(c)):02X}" for c in rgb) + "}"
+
+
 def body(groups):
-    """Bold the best value of each score column."""
+    """Shade each score column from its min to its max; bold its best value."""
     vals = np.array([r[-1] for g in groups for r in g], float).round(1)
-    best = vals.max(0)
+    best, worst = vals.max(0), vals.min(0)
     out = []
     for g in groups:
         for *lab, v in g:
-            cells = [rf"\textbf{{{x:.1f}}}" if round(x, 1) == b else f"{x:.1f}" for x, b in zip(v, best)]
+            cells = [shade(round(x, 1), w, b) + (rf"\textbf{{{x:.1f}}}" if round(x, 1) == b else f"{x:.1f}")
+                     for x, w, b in zip(v, worst, best)]
             out.append(" & ".join(lab + cells) + r" \\")
         out.append(r"\midrule")
     return "\n".join(out[:-1])
@@ -136,6 +147,7 @@ HEAD = "Method & LLM & Search budget"
 tex = rf"""\documentclass[10pt]{{article}}
 \usepackage[margin=0.7in,landscape]{{geometry}}
 \usepackage{{booktabs,fontspec,caption}}
+\usepackage[table]{{xcolor}}
 \setmainfont{{texgyretermes}}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
 \captionsetup{{font=small,labelfont=bf,width=8.2in}}
 \setlength{{\tabcolsep}}{{5pt}}
@@ -145,7 +157,7 @@ tex = rf"""\documentclass[10pt]{{article}}
 \caption{{\textbf{{LSR-Synth, all 129 problems.}} Percent of problems solved on the in-distribution test set.
 A problem is solved at tolerance $\tau$ if more than 95\% of test points have relative error below $\tau$
 (the SR-Scientist protocol). All rows are means of 3 runs. Rows other than ``our run'' are copied from the SR-Scientist paper.
-Search budgets differ across methods. {OURS} equations are affinely rescaled on the training set. Best per column in bold.}}
+Search budgets differ across methods. {OURS} equations are affinely rescaled on the training set. Cells are shaded within each column from lowest (orange) to highest (blue); best in bold.}}
 \begin{{tabular}}{{lll rr rr rr rr rr}}
 \toprule
  & & & \multicolumn{{2}}{{c}}{{Overall}} & \multicolumn{{2}}{{c}}{{Mat.\ science}} & \multicolumn{{2}}{{c}}{{Chemistry}} & \multicolumn{{2}}{{c}}{{Biology}} & \multicolumn{{2}}{{c}}{{Physics}} \\
@@ -160,7 +172,7 @@ Search budgets differ across methods. {OURS} equations are affinely rescaled on 
 \begin{{table}}[p]\centering\small
 \caption{{\textbf{{Comparison under the RESTART protocol.}} Percent of problems solved at $\tau=0.1$ after dropping the
 worst 5\% of test points. RESTART does not report chemistry, leaving 93 problems. Rows other than ``our run'' are copied from the RESTART
-paper, which does not state its number of runs; our rows are means of 3 runs. Best per column in bold.}}
+paper, which does not state its number of runs; our rows are means of 3 runs. Cells are shaded within each column from lowest (orange) to highest (blue); best in bold.}}
 \begin{{tabular}}{{lll rrr rrr}}
 \toprule
  & & & \multicolumn{{3}}{{c}}{{In-distribution}} & \multicolumn{{3}}{{c}}{{Out-of-distribution}} \\
@@ -174,7 +186,7 @@ paper, which does not state its number of runs; our rows are means of 3 runs. Be
 \vspace{{2.5em}}
 \caption{{\textbf{{Comparison under the LLM-SRBench protocol.}} Percent of problems where \emph{{every}} in-distribution test point has
 relative error at most $0.1$. PiT-PO is copied from its paper and the other rows, except ``our run'', from the LLM-SRBench paper. Neither
-states its number of runs; our rows are means of 3 runs. Best per column in bold.}}
+states its number of runs; our rows are means of 3 runs. Cells are shaded within each column from lowest (orange) to highest (blue); best in bold.}}
 \begin{{tabular}}{{lll rrrr}}
 \toprule
 {HEAD} & Mat.\ science & Chemistry & Biology & Physics \\
