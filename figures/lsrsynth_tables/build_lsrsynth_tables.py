@@ -7,7 +7,6 @@ computed from run result JSONs. One table per published scoring protocol.
     python figures/lsrsynth_tables/build_lsrsynth_tables.py
 """
 import json
-import re
 import subprocess
 from collections import defaultdict
 from pathlib import Path
@@ -95,7 +94,7 @@ def ours(cols):
             k = (m, id(runs), split, key)
             cache.setdefault(k, rates(runs, m, split, key))
             v.append(cache[k][dom])
-        g.append((n + " (our run)", "--", bud, v))
+        g.append((n, "--", bud, v))
     return [g[:2], g[2:]]
 
 
@@ -108,9 +107,8 @@ for r in sec:
         backbone = r[0]
         continue
     pub[backbone, r[0]] = [float(x) for x in r[1:]]
-nl = [k for k in pub if "Without" in k[0]][0][0]
 CALLS = r"$\leq$1k LLM calls"
-g1 = [[(m, "--", r"$\leq$100k candidates", pub[nl, m]) for m in ("PySR", "uDSR")]]
+g1 = []
 for b in ("Qwen3-Coder-480B-A35B", "GPT-OSS-120B"):
     g1.append([(m, b.replace("-A35B", ""), CALLS if m != "SR-Scientist" else r"$\sim$1k LLM calls",
                 pub[b, m]) for m in ("LaSR", "LLM-SR", "SR-Scientist")])
@@ -121,10 +119,7 @@ D3 = [("Biology", "bio_pop_growth"), ("Material Science", "matsci"), ("Physics",
 rows = {r[0].split(" (OOD")[0] + (" (OOD)" if "(OOD" in r[0] else ""): r
         for r in section("| Dataset | LLMSR NMSE / ACC", "\n---")}
 acc = lambda col: [float(rows[f"{n} ({s})"][col].split("/")[1]) for s in ("ID", "OOD") for n, _ in D3]
-line = next(l for l in LIT.splitlines() if "Their PySR baseline" in l)
-pysr = [float(x) for x in re.findall(r"(?:Bio|MatSci|Phys) (\d+\.\d+)", line)]
-assert len(pysr) == 6
-g2 = [[("PySR", "--", "40 iterations", pysr), ("LLM-SR", "Qwen3-8B", "1k LLM samples", acc(1)),
+g2 = [[("LLM-SR", "Qwen3-8B", "1k LLM samples", acc(1)),
        ("RESTART", "Qwen3-8B", "1k LLM samples", acc(2))]]
 t2 = body(g2 + ours([(s, "acc95_0.1", d) for s in ("id_test", "ood_test") for _, d in D3]))
 
@@ -133,10 +128,7 @@ order = lambda c, b, p, m: [float(x) for x in (m, c, b, p)]
 s1 = {(r[0], r[1]): order(r[3], r[6], r[9], r[12]) for r in
       section("### Table 1: LSR-Synth columns", "For reference") if r[2].replace(".", "").isdigit()}
 pit = next(r for r in section("### Table 2: LLM-SRBench with", "The PiT-PO values") if "PiT-PO" in r[0])
-appf = [r[4].strip("*").split("/")[1] for r in section("### App. F Table 3", "The PySR values")
-        if "Synth" in r[0]]
-g3 = [[("PySR", "--", "matched evaluations", order(*appf))]]
-g3 += [[(m, b, "1k LLM calls", s1[m, b]) for m, b in
+g3 = [[(m, b, "1k LLM calls", s1[m, b]) for m, b in
         (("SGA", "GPT-4o-mini"), ("LaSR", "GPT-4o-mini"), ("LLM-SR", "GPT-4o-mini"), ("LLM-SR", "Llama-3.1-8B"))]
        + [("PiT-PO", "Llama-3.1-8B", "2.5k iterations", order(pit[5], pit[8], pit[11], pit[14]))]]
 t3 = body(g3 + ours([("id_test", "acc_0.1", d) for d in DOMS]))
@@ -156,7 +148,7 @@ tex = rf"""\documentclass[10pt]{{article}}
 \begin{{table}}[p]\centering\small
 \caption{{\textbf{{LSR-Synth, all 129 problems.}} Percent of problems solved on the in-distribution test set.
 A problem is solved at tolerance $\tau$ if more than 95\% of test points have relative error below $\tau$
-(the SR-Scientist protocol). All rows are means of 3 runs. Rows other than ``our run'' are copied from the SR-Scientist paper.
+(the SR-Scientist protocol). All rows are means of 3 runs. PySR and {OURS} are our runs; other rows are copied from the SR-Scientist paper.
 Search budgets differ across methods. {OURS} equations are affinely rescaled on the training set. Cells are shaded within each column from lowest (orange) to highest (blue); best in bold.}}
 \begin{{tabular}}{{lll rr rr rr rr rr}}
 \toprule
@@ -171,8 +163,8 @@ Search budgets differ across methods. {OURS} equations are affinely rescaled on 
 \clearpage
 \begin{{table}}[p]\centering\small
 \caption{{\textbf{{Comparison under the RESTART protocol.}} Percent of problems solved at $\tau=0.1$ after dropping the
-worst 5\% of test points. RESTART does not report chemistry, leaving 93 problems. Rows other than ``our run'' are copied from the RESTART
-paper, which does not state its number of runs; our rows are means of 3 runs. Cells are shaded within each column from lowest (orange) to highest (blue); best in bold.}}
+worst 5\% of test points. RESTART does not report chemistry, leaving 93 problems. PySR and {OURS} are our runs (means of 3);
+other rows are copied from the RESTART paper, which does not state its number of runs. Cells are shaded within each column from lowest (orange) to highest (blue); best in bold.}}
 \begin{{tabular}}{{lll rrr rrr}}
 \toprule
  & & & \multicolumn{{3}}{{c}}{{In-distribution}} & \multicolumn{{3}}{{c}}{{Out-of-distribution}} \\
@@ -185,8 +177,8 @@ paper, which does not state its number of runs; our rows are means of 3 runs. Ce
 
 \vspace{{2.5em}}
 \caption{{\textbf{{Comparison under the LLM-SRBench protocol.}} Percent of problems where \emph{{every}} in-distribution test point has
-relative error at most $0.1$. PiT-PO is copied from its paper and the other rows, except ``our run'', from the LLM-SRBench paper. Neither
-states its number of runs; our rows are means of 3 runs. Cells are shaded within each column from lowest (orange) to highest (blue); best in bold.}}
+relative error at most $0.1$. PySR and {OURS} are our runs (means of 3). PiT-PO is copied from its paper and the
+other rows from the LLM-SRBench paper; neither states its number of runs. Cells are shaded within each column from lowest (orange) to highest (blue); best in bold.}}
 \begin{{tabular}}{{lll rrrr}}
 \toprule
 {HEAD} & Mat.\ science & Chemistry & Biology & Physics \\
