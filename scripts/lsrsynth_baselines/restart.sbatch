@@ -12,6 +12,11 @@
 set -uo pipefail
 REPO=/home/sca63/meta_sr; W=$REPO/data/baseline_weights; HERE=$REPO/scripts/lsrsynth_baselines
 OUT=$(realpath -m "$1"); shift
+# as an array, a single @FILE argument lists one shard of domain:P1,P2 specs per line
+if [[ $1 == @* ]]; then
+    read -ra specs < <(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" "${1#@}"); set -- "${specs[@]}"
+    OUT=$OUT/shard_$(printf %02d "$SLURM_ARRAY_TASK_ID")
+fi
 mkdir -p "$OUT"
 export PYTHONNOUSERSITE=1 PYTHONUNBUFFERED=1 WANDB_MODE=disabled VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1 HF_HUB_OFFLINE=1
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1

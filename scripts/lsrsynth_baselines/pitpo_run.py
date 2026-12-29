@@ -61,6 +61,7 @@ def main():
     ap.add_argument("--model")
     ap.add_argument("--gpu", default="0")
     ap.add_argument("--max-samples", type=int, default=2500)
+    ap.add_argument("--hours", type=float, help="stop this long after the first LLM call (model loading excluded)")
     ap.add_argument("--prepare-only", action="store_true")
     a = ap.parse_args()
 
@@ -88,15 +89,27 @@ def main():
     os.environ["CUDA_VISIBLE_DEVICES"] = a.gpu
     os.chdir(out)
     sys.path.insert(0, str(out))
-    from pitpo import evaluator
+    from pitpo import evaluator, sampler
     log = out / "candidates" / f"{a.problem}.jsonl"
     if log.exists():
         log.rename(log.with_suffix(f".interrupted_{int(time.time())}"))
+    draw, started = sampler.LocalLLM.draw_samples, []
+
+    def timed_draw(self, *args, **kw):
+        if not started:
+            started.append(time.time())
+        return draw(self, *args, **kw)
+
+    sampler.LocalLLM.draw_samples = timed_draw
     run = evaluator.LocalSandbox.run
 
     def logged_run(self, program, *args, **kw):
         t = time.time()
         res = run(self, program, *args, **kw)
+        if a.hours and started and time.time() - started[0] > a.hours * 3600:
+            print(f"TIME CAP reached after {a.hours} h", flush=True)
+            (out / "DONE").touch()
+            os._exit(0)  # this candidate finished after the cap, so it is not logged
         log_candidate(log, program, res, time.time() - t, "score")
         return res
 

@@ -66,7 +66,8 @@ def main():
     ap.add_argument("runs", nargs="+")
     ap.add_argument("--json")
     a = ap.parse_args()
-    files = sorted(f for r in a.runs for f in Path(r).glob("**/candidates/*.jsonl"))
+    files = sorted(f for r in a.runs for f in Path(r).glob("**/candidates/*.jsonl")
+                   if not any(p.startswith("smoke") for p in f.relative_to(r).parts))
     rows = [score_file(f) for f in files]
     print(f"{'problem':10} {'cands':>6} {'valid':>6} {'hours':>6} {'ID nmse':>9} {'id.01':>6} {'id.1':>5} "
           f"{'strict.1':>8} {'OOD nmse':>9} {'ood.01':>6}")

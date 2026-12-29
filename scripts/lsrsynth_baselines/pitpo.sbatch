@@ -13,7 +13,9 @@
 set -uo pipefail
 REPO=/home/sca63/meta_sr; W=$REPO/data/baseline_weights; HERE=$REPO/scripts/lsrsynth_baselines
 OUT=$(realpath -m "$1"); shift
-specs=("$@"); spec=${specs[$SLURM_ARRAY_TASK_ID]}; dom=${spec%%:*}; prob=${spec#*:}
+# a single @FILE argument lists one domain:problem per line; HOURS caps search time and skips the smoke test
+[[ $1 == @* ]] && mapfile -t specs < "${1#@}" || specs=("$@")
+spec=${specs[$SLURM_ARRAY_TASK_ID]}; dom=${spec%%:*}; prob=${spec#*:}
 export PYTHONNOUSERSITE=1 PYTHONUNBUFFERED=1 WANDB_MODE=disabled VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 UNSLOTH_DISABLE_STATISTICS=1
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
@@ -23,8 +25,8 @@ echo "node $(hostname) gpu ${CUDA_VISIBLE_DEVICES:-} job $SLURM_JOB_ID $prob $(d
 nvidia-smi --query-gpu=timestamp,utilization.gpu,memory.used --format=csv,noheader -l 30 > "$R/gpu_$SLURM_JOB_ID.csv" &
 trap 'kill $(jobs -p) 2>/dev/null' EXIT
 run() { ~/.conda/envs/pitpo/bin/python "$HERE/pitpo_run.py" "$1" --domain "$dom" --problem "$prob" \
-        --model "$W/hf/Meta-Llama-3.1-8B-Instruct" --gpu "${CUDA_VISIBLE_DEVICES:-0}" --max-samples "$2"; }
-if [ ! -f "$R/SMOKE_OK" ]; then
+        --model "$W/hf/Meta-Llama-3.1-8B-Instruct" --gpu "${CUDA_VISIBLE_DEVICES:-0}" --max-samples "$2" ${HOURS:+--hours $HOURS}; }
+if [ -z "${HOURS:-}" ] && [ ! -f "$R/SMOKE_OK" ]; then
     S=$OUT/smoke/${prob}_$SLURM_JOB_ID; mkdir -p "$S"
     (run "$S" 20) > "$S/train.out" 2>&1
     valid=$(grep -c '"score": -' "$S/candidates/$prob.jsonl")
@@ -33,4 +35,4 @@ if [ ! -f "$R/SMOKE_OK" ]; then
     touch "$R/SMOKE_OK"
 fi
 (run "$R" 2500) > "$R/train_$SLURM_JOB_ID.out" 2>&1; rc=$?
-echo "finished rc=$rc $(grep "#GRPO trainings" "$R/train_$SLURM_JOB_ID.out") $(date)"; exit $rc
+echo "finished rc=$rc trainings=$(grep -c "GRPO training done" "$R/train_$SLURM_JOB_ID.out") candidates=$(wc -l < "$R/candidates/$prob.jsonl") $(date)"; exit $rc
