@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #SBATCH --job-name=lsr-restart
 #SBATCH --gres=gpu:1
-#SBATCH --constraint=a6000|6000ada|l40s|h100
+#SBATCH --constraint=a6000|6000ada|h100
 #SBATCH --exclude=bhattacharjee-compute-02
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=96G
