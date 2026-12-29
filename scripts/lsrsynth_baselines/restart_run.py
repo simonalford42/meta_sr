@@ -30,6 +30,7 @@ def main():
     ap.add_argument("--max-samples", type=int, default=1000)
     ap.add_argument("--e2e-slots", type=int, default=10)
     a = ap.parse_args()
+    os.environ["PYTHONFAULTHANDLER"] = "1"  # E2E children print their stack on SIGABRT (catch_e2e_hang.sh)
     assert os.environ.get("WANDB_MODE") == "disabled", "upstream would upload runs to wandb"
 
     import numpy as np
