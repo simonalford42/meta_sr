@@ -37,6 +37,13 @@ def log_candidate(path, program, result, seconds, score_key):
     score = params = None
     if ok and isinstance(out, dict):
         score, params = out.get(score_key), out.get("optimized_params")
-    append_jsonl(path, {"program": program, "ok": bool(ok), "seconds": seconds,
-                        "score": None if score is None else float(score),
-                        "params": None if params is None else [float(x) for x in params]})
+    rec = {"program": program, "ok": bool(ok), "seconds": seconds}
+    # some fits come back complex: keep them if they are really real, else record as not scorable
+    vals = [] if params is None else [complex(x) for x in params]
+    s = None if score is None else complex(score)
+    if (s is not None and s.imag) or any(v.imag for v in vals):
+        rec["complex"] = [repr(score), [repr(v) for v in vals]]
+        s = params = None
+    rec["score"] = None if s is None else s.real
+    rec["params"] = None if params is None else [v.real for v in vals]
+    append_jsonl(path, rec)
