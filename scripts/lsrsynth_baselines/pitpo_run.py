@@ -10,6 +10,7 @@ logged with its fitted constants.
 import argparse
 import os
 import runpy
+import signal
 import sys
 import time
 from pathlib import Path
@@ -101,6 +102,15 @@ def main():
         return draw(self, *args, **kw)
 
     sampler.LocalLLM.draw_samples = timed_draw
+    # Candidates inherit the launcher's SIGTERM handler, which never fires while a fitting thread holds the
+    # GIL (e.g. 3**4**5**...), so upstream's 30 s limit blocks forever. Let SIGTERM kill them directly.
+    child = evaluator.LocalSandbox._compile_and_run_function_with_params
+
+    def killable_child(self, *args, **kw):
+        signal.signal(signal.SIGTERM, signal.SIG_DFL)
+        return child(self, *args, **kw)
+
+    evaluator.LocalSandbox._compile_and_run_function_with_params = killable_child
     run = evaluator.LocalSandbox.run
 
     def logged_run(self, program, *args, **kw):
