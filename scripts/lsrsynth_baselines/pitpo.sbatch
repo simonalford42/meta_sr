@@ -4,7 +4,7 @@
 #SBATCH --constraint=a6000|6000ada|l40s|h100
 #SBATCH --exclude=bhattacharjee-compute-02
 #SBATCH --cpus-per-task=4
-#SBATCH --mem=48G
+#SBATCH --mem=24G
 #SBATCH --time=24:00:00
 #SBATCH --requeue
 # usage: sbatch --array=0-N pitpo.sbatch OUT_DIR domain:P1 domain:P2 ...

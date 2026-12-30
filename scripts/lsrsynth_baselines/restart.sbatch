@@ -4,7 +4,7 @@
 #SBATCH --constraint=a6000|6000ada|h100
 #SBATCH --exclude=bhattacharjee-compute-02
 #SBATCH --cpus-per-task=16
-#SBATCH --mem=96G
+#SBATCH --mem=30G
 #SBATCH --time=36:00:00
 #SBATCH --requeue
 # usage: sbatch restart.sbatch OUT_DIR domain:P1,P2 [domain:P3 ...]
