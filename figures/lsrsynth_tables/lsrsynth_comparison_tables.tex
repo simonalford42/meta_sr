@@ -10,7 +10,7 @@
 \begin{table}[p]\centering\small
 \caption{\textbf{LSR-Synth, all 129 problems.} Percent of problems solved on the in-distribution test set.
 A problem is solved at tolerance $\tau$ if more than 95\% of test points have relative error below $\tau$
-(the SR-Scientist protocol). All rows are means of 3 runs. PySR and PySR++ are our runs; other rows are copied from the SR-Scientist paper.
+(the SR-Scientist protocol). PySR and PySR++ are our runs; unmarked LLM-based rows are copied from the SR-Scientist paper. Unmarked rows are means of 3 runs. $^\dagger$Our rerun of the authors' code, one seed. PiT-PO is capped at one GPU-hour per problem (about 160 of its 2{,}500 candidates, at most one training round), so its row does not measure the full method.
 Search budgets differ across methods. PySR++ equations are affinely rescaled on the training set. Cells are shaded within each column from lowest (orange) to highest (blue); best in bold.}
 \begin{tabular}{lll rr rr rr rr rr}
 \toprule
@@ -18,63 +18,69 @@ Search budgets differ across methods. PySR++ equations are affinely rescaled on 
 \cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}\cmidrule(lr){12-13}
 Method & LLM & Search budget & $.01$ & $.001$ & $.01$ & $.001$ & $.01$ & $.001$ & $.01$ & $.001$ & $.01$ & $.001$ \\
 \midrule
-LaSR & Qwen3-Coder-480B & $\leq$1k LLM calls & \cellcolor[HTML]{F4A56E}11.9 & \cellcolor[HTML]{F4A56E}7.5 & \cellcolor[HTML]{F4A56E}13.3 & \cellcolor[HTML]{F4A56E}6.7 & \cellcolor[HTML]{F4A56E}16.7 & \cellcolor[HTML]{F5B588}9.3 & \cellcolor[HTML]{F4A56E}7.0 & \cellcolor[HTML]{F5B78B}7.0 & \cellcolor[HTML]{F4A56E}9.8 & \cellcolor[HTML]{F4A872}6.8 \\
-LLM-SR & Qwen3-Coder-480B & $\leq$1k LLM calls & \cellcolor[HTML]{FAF6F4}41.1 & \cellcolor[HTML]{F7D0B5}18.1 & \cellcolor[HTML]{9DC5E6}80.0 & \cellcolor[HTML]{BBD6ED}52.0 & \cellcolor[HTML]{F8D8C2}36.1 & \cellcolor[HTML]{F5B588}9.3 & \cellcolor[HTML]{F9E8DD}30.6 & \cellcolor[HTML]{F9E6D9}18.1 & \cellcolor[HTML]{F8DBC7}28.8 & \cellcolor[HTML]{F4A56E}6.1 \\
-SR-Scientist & Qwen3-Coder-480B & $\sim$1k LLM calls & \cellcolor[HTML]{DCE9F4}49.1 & \cellcolor[HTML]{F9EAE0}24.6 & \cellcolor[HTML]{85B7E1}86.7 & \cellcolor[HTML]{6EAADC}\textbf{69.3} & \cellcolor[HTML]{F8E4D6}40.7 & \cellcolor[HTML]{F4AA77}5.6 & \cellcolor[HTML]{BCD7ED}50.0 & \cellcolor[HTML]{E2ECF5}26.4 & \cellcolor[HTML]{F9EAE0}34.1 & \cellcolor[HTML]{F6C09B}13.6 \\
+LaSR & Qwen3-Coder-480B & $\leq$1k LLM calls & \cellcolor[HTML]{F4A56E}11.9 & \cellcolor[HTML]{F4A56E}7.5 & \cellcolor[HTML]{F4A56E}13.3 & \cellcolor[HTML]{F4A56E}6.7 & \cellcolor[HTML]{F4A56E}16.7 & \cellcolor[HTML]{F5B588}9.3 & \cellcolor[HTML]{F4A56E}7.0 & \cellcolor[HTML]{F5B78B}7.0 & \cellcolor[HTML]{F5AD7B}9.8 & \cellcolor[HTML]{F5AD7B}6.8 \\
+LLM-SR & Qwen3-Coder-480B & $\leq$1k LLM calls & \cellcolor[HTML]{FAF6F4}41.1 & \cellcolor[HTML]{F7D0B5}18.1 & \cellcolor[HTML]{9DC5E6}80.0 & \cellcolor[HTML]{BBD6ED}52.0 & \cellcolor[HTML]{F8D8C2}36.1 & \cellcolor[HTML]{F5B588}9.3 & \cellcolor[HTML]{F9E8DD}30.6 & \cellcolor[HTML]{F9E6D9}18.1 & \cellcolor[HTML]{F8E0D0}28.8 & \cellcolor[HTML]{F4AB77}6.1 \\
+SR-Scientist & Qwen3-Coder-480B & $\sim$1k LLM calls & \cellcolor[HTML]{DCE9F4}49.1 & \cellcolor[HTML]{F9EAE0}24.6 & \cellcolor[HTML]{85B7E1}86.7 & \cellcolor[HTML]{6EAADC}\textbf{69.3} & \cellcolor[HTML]{F8E4D6}40.7 & \cellcolor[HTML]{F4AA77}5.6 & \cellcolor[HTML]{BCD7ED}50.0 & \cellcolor[HTML]{E2ECF5}26.4 & \cellcolor[HTML]{F9EFE8}34.1 & \cellcolor[HTML]{F6C5A3}13.6 \\
 \midrule
-LaSR & GPT-OSS-120B & $\leq$1k LLM calls & \cellcolor[HTML]{F5B081}16.0 & \cellcolor[HTML]{F5B07F}10.1 & \cellcolor[HTML]{F5B385}20.0 & \cellcolor[HTML]{F5B386}12.0 & \cellcolor[HTML]{F4AA76}18.5 & \cellcolor[HTML]{F6BF99}13.0 & \cellcolor[HTML]{F5AD7B}9.7 & \cellcolor[HTML]{F5B182}5.6 & \cellcolor[HTML]{F5B487}15.2 & \cellcolor[HTML]{F5B080}9.1 \\
-LLM-SR & GPT-OSS-120B & $\leq$1k LLM calls & \cellcolor[HTML]{F7D2B9}28.2 & \cellcolor[HTML]{F5B588}11.4 & \cellcolor[HTML]{D5E5F2}64.0 & \cellcolor[HTML]{F7F8F9}38.7 & \cellcolor[HTML]{F5B386}22.2 & \cellcolor[HTML]{F4A56E}3.7 & \cellcolor[HTML]{F5B181}11.1 & \cellcolor[HTML]{F4A56E}2.8 & \cellcolor[HTML]{F6C8A7}22.0 & \cellcolor[HTML]{F4A872}6.8 \\
-SR-Scientist & GPT-OSS-120B & $\sim$1k LLM calls & \cellcolor[HTML]{99C3E5}63.6 & \cellcolor[HTML]{6EAADC}\textbf{49.4} & \cellcolor[HTML]{AFCFEA}74.7 & \cellcolor[HTML]{98C2E5}60.0 & \cellcolor[HTML]{6EAADC}\textbf{81.5} & \cellcolor[HTML]{6EAADC}\textbf{64.8} & \cellcolor[HTML]{6EAADC}\textbf{66.7} & \cellcolor[HTML]{6EAADC}\textbf{43.0} & \cellcolor[HTML]{F5F7F9}40.9 & \cellcolor[HTML]{DFEAF4}34.1 \\
+LaSR & GPT-OSS-120B & $\leq$1k LLM calls & \cellcolor[HTML]{F5B081}16.0 & \cellcolor[HTML]{F5B07F}10.1 & \cellcolor[HTML]{F5B385}20.0 & \cellcolor[HTML]{F5B386}12.0 & \cellcolor[HTML]{F4AA76}18.5 & \cellcolor[HTML]{F6BF99}13.0 & \cellcolor[HTML]{F5AD7B}9.7 & \cellcolor[HTML]{F5B182}5.6 & \cellcolor[HTML]{F6BC93}15.2 & \cellcolor[HTML]{F5B589}9.1 \\
+LLM-SR & GPT-OSS-120B & $\leq$1k LLM calls & \cellcolor[HTML]{F7D2B9}28.2 & \cellcolor[HTML]{F5B588}11.4 & \cellcolor[HTML]{D5E5F2}64.0 & \cellcolor[HTML]{F7F8F9}38.7 & \cellcolor[HTML]{F5B386}22.2 & \cellcolor[HTML]{F4A56E}3.7 & \cellcolor[HTML]{F5B181}11.1 & \cellcolor[HTML]{F4A56E}2.8 & \cellcolor[HTML]{F7CEB2}22.0 & \cellcolor[HTML]{F5AD7B}6.8 \\
+SR-Scientist & GPT-OSS-120B & $\sim$1k LLM calls & \cellcolor[HTML]{99C3E5}63.6 & \cellcolor[HTML]{6EAADC}\textbf{49.4} & \cellcolor[HTML]{AFCFEA}74.7 & \cellcolor[HTML]{98C2E5}60.0 & \cellcolor[HTML]{6EAADC}\textbf{81.5} & \cellcolor[HTML]{6EAADC}\textbf{64.8} & \cellcolor[HTML]{6EAADC}\textbf{66.7} & \cellcolor[HTML]{6EAADC}\textbf{43.0} & \cellcolor[HTML]{EEF3F7}40.9 & \cellcolor[HTML]{DBE8F3}34.1 \\
 \midrule
-PySR & -- & 1 core, 30 min & \cellcolor[HTML]{FAFAFA}42.6 & \cellcolor[HTML]{F8E1D0}22.2 & \cellcolor[HTML]{AFCFEA}74.7 & \cellcolor[HTML]{F9F1EB}34.7 & \cellcolor[HTML]{F7CEB2}32.4 & \cellcolor[HTML]{F6BC94}12.0 & \cellcolor[HTML]{F7D4BC}23.6 & \cellcolor[HTML]{F7CEB2}12.5 & \cellcolor[HTML]{EAF1F7}43.2 & \cellcolor[HTML]{FAF7F6}28.8 \\
-PySR++ & -- & 1 core, 30 min & \cellcolor[HTML]{ADCEE9}59.4 & \cellcolor[HTML]{DEEAF4}32.6 & \cellcolor[HTML]{81B5E0}88.0 & \cellcolor[HTML]{D9E7F3}45.3 & \cellcolor[HTML]{CADFF0}60.2 & \cellcolor[HTML]{F8DECB}24.1 & \cellcolor[HTML]{E3EDF5}41.7 & \cellcolor[HTML]{F9E6D9}18.1 & \cellcolor[HTML]{BFD8ED}52.3 & \cellcolor[HTML]{BAD6EC}40.2 \\
+RESTART$^\dagger$ & Qwen3-8B & 1k LLM samples & \cellcolor[HTML]{F8E0D0}33.3 & \cellcolor[HTML]{F5B689}11.6 & \cellcolor[HTML]{C7DDEF}68.0 & \cellcolor[HTML]{F7D4BB}24.0 & \cellcolor[HTML]{F6C29E}27.8 & \cellcolor[HTML]{F4AA77}5.6 & \cellcolor[HTML]{F8D8C2}25.0 & \cellcolor[HTML]{F7CEB2}12.5 & \cellcolor[HTML]{F7D0B5}22.7 & \cellcolor[HTML]{F5B589}9.1 \\
+PiT-PO$^\dagger$ & Llama-3.1-8B & 1 GPU-hour cap & \cellcolor[HTML]{F9EBE2}37.2 & \cellcolor[HTML]{F8E2D2}22.5 & \cellcolor[HTML]{ABCDE9}76.0 & \cellcolor[HTML]{CDE0F0}48.0 & \cellcolor[HTML]{EAF1F7}52.8 & \cellcolor[HTML]{F9F0E9}30.6 & \cellcolor[HTML]{F8E4D6}29.2 & \cellcolor[HTML]{F8E0CF}16.7 & \cellcolor[HTML]{F4A56E}6.8 & \cellcolor[HTML]{F4A56E}4.5 \\
 \midrule
-PySR & -- & 8 cores, 1 h & \cellcolor[HTML]{A9CCE9}60.2 & \cellcolor[HTML]{ABCDE9}40.3 & \cellcolor[HTML]{6EAADC}\textbf{93.3} & \cellcolor[HTML]{9DC5E6}58.7 & \cellcolor[HTML]{F9EBE2}43.5 & \cellcolor[HTML]{F7CCAE}17.6 & \cellcolor[HTML]{D7E6F2}44.4 & \cellcolor[HTML]{BBD6ED}31.9 & \cellcolor[HTML]{8BBAE2}63.6 & \cellcolor[HTML]{6EAADC}\textbf{53.0} \\
-PySR++ & -- & 8 cores, 1 h & \cellcolor[HTML]{6EAADC}\textbf{73.1} & \cellcolor[HTML]{7CB2DF}47.3 & \cellcolor[HTML]{6EAADC}\textbf{93.3} & \cellcolor[HTML]{8CBBE2}62.7 & \cellcolor[HTML]{92BFE4}73.1 & \cellcolor[HTML]{D4E4F2}42.6 & \cellcolor[HTML]{95C1E4}58.3 & \cellcolor[HTML]{A8CBE8}34.7 & \cellcolor[HTML]{6EAADC}\textbf{69.7} & \cellcolor[HTML]{85B7E1}49.2 \\
+PySR & -- & 1 core, 30 min & \cellcolor[HTML]{FAFAFA}42.6 & \cellcolor[HTML]{F8E1D0}22.2 & \cellcolor[HTML]{AFCFEA}74.7 & \cellcolor[HTML]{F9F1EB}34.7 & \cellcolor[HTML]{F7CEB2}32.4 & \cellcolor[HTML]{F6BC94}12.0 & \cellcolor[HTML]{F7D4BC}23.6 & \cellcolor[HTML]{F7CEB2}12.5 & \cellcolor[HTML]{E4EDF5}43.2 & \cellcolor[HTML]{FAFAFA}28.8 \\
+PySR++ & -- & 1 core, 30 min & \cellcolor[HTML]{ADCEE9}59.4 & \cellcolor[HTML]{DEEAF4}32.6 & \cellcolor[HTML]{81B5E0}88.0 & \cellcolor[HTML]{D9E7F3}45.3 & \cellcolor[HTML]{CADFF0}60.2 & \cellcolor[HTML]{F8DECB}24.1 & \cellcolor[HTML]{E3EDF5}41.7 & \cellcolor[HTML]{F9E6D9}18.1 & \cellcolor[HTML]{BBD6ED}52.3 & \cellcolor[HTML]{B8D4EC}40.2 \\
+\midrule
+PySR & -- & 8 cores, 1 h & \cellcolor[HTML]{A9CCE9}60.2 & \cellcolor[HTML]{ABCDE9}40.3 & \cellcolor[HTML]{6EAADC}\textbf{93.3} & \cellcolor[HTML]{9DC5E6}58.7 & \cellcolor[HTML]{F9EBE2}43.5 & \cellcolor[HTML]{F7CCAE}17.6 & \cellcolor[HTML]{D7E6F2}44.4 & \cellcolor[HTML]{BBD6ED}31.9 & \cellcolor[HTML]{89BAE2}63.6 & \cellcolor[HTML]{6EAADC}\textbf{53.0} \\
+PySR++ & -- & 8 cores, 1 h & \cellcolor[HTML]{6EAADC}\textbf{73.1} & \cellcolor[HTML]{7CB2DF}47.3 & \cellcolor[HTML]{6EAADC}\textbf{93.3} & \cellcolor[HTML]{8CBBE2}62.7 & \cellcolor[HTML]{92BFE4}73.1 & \cellcolor[HTML]{D4E4F2}42.6 & \cellcolor[HTML]{95C1E4}58.3 & \cellcolor[HTML]{A8CBE8}34.7 & \cellcolor[HTML]{6EAADC}\textbf{69.7} & \cellcolor[HTML]{84B7E1}49.2 \\
 \bottomrule
 \end{tabular}
 \end{table}
 \clearpage
 \begin{table}[p]\centering\small
-\caption{\textbf{Comparison under the RESTART protocol.} Percent of problems solved at $\tau=0.1$ after dropping the
-worst 5\% of test points. RESTART does not report chemistry, leaving 93 problems. PySR and PySR++ are our runs (means of 3);
-other rows are copied from the RESTART paper, which does not state its number of runs. Cells are shaded within each column from lowest (orange) to highest (blue); best in bold.}
-\begin{tabular}{lll rrr rrr}
+\caption{\textbf{LSR-Synth at a looser tolerance, all 129 problems.} Percent of problems solved at $\tau=0.1$ after dropping the
+worst 5\% of test points. PySR and PySR++ are our runs (means of 3). $^\dagger$Our rerun of the authors' code, one seed. PiT-PO is capped at one GPU-hour per problem (about 160 of its 2{,}500 candidates, at most one training round), so its row does not measure the full method.
+Cells are shaded within each column from lowest (orange) to highest (blue); best in bold.}
+\begin{tabular}{lll rrrrr rrrrr}
 \toprule
- & & & \multicolumn{3}{c}{In-distribution} & \multicolumn{3}{c}{Out-of-distribution} \\
-\cmidrule(lr){4-6}\cmidrule(lr){7-9}
-Method & LLM & Search budget & Biology & Mat.\ sci. & Physics & Biology & Mat.\ sci. & Physics \\
+ & & & \multicolumn{5}{c}{In-distribution} & \multicolumn{5}{c}{Out-of-distribution} \\
+\cmidrule(lr){4-8}\cmidrule(lr){9-13}
+Method & LLM & Search budget & Overall & Mat.\ sci. & Chem. & Biology & Physics & Overall & Mat.\ sci. & Chem. & Biology & Physics \\
 \midrule
-LLM-SR & Qwen3-8B & 1k LLM samples & \cellcolor[HTML]{E6EFF6}70.8 & \cellcolor[HTML]{E6EFF6}96.0 & \cellcolor[HTML]{7EB3DF}84.1 & \cellcolor[HTML]{F6BF99}45.8 & \cellcolor[HTML]{F4A56E}96.0 & \cellcolor[HTML]{F4A56E}65.9 \\
-RESTART & Qwen3-8B & 1k LLM samples & \cellcolor[HTML]{C8DDEF}77.1 & \cellcolor[HTML]{E6EFF6}96.0 & \cellcolor[HTML]{6EAADC}\textbf{85.2} & \cellcolor[HTML]{F8DDCA}52.1 & \cellcolor[HTML]{6EAADC}\textbf{100.0} & \cellcolor[HTML]{F9F0EA}71.6 \\
+RESTART$^\dagger$ & Qwen3-8B & 1k LLM samples & \cellcolor[HTML]{F4A974}56.6 & \cellcolor[HTML]{F7D0B4}88.0 & \cellcolor[HTML]{F4A56E}52.8 & \cellcolor[HTML]{F4A56E}37.5 & \cellcolor[HTML]{F5F7F9}52.3 & \cellcolor[HTML]{F7CDB0}54.3 & \cellcolor[HTML]{CBDFF0}96.0 & \cellcolor[HTML]{F4A56E}44.4 & \cellcolor[HTML]{F7D2B8}41.7 & \cellcolor[HTML]{F9F2EC}45.5 \\
+PiT-PO$^\dagger$ & Llama-3.1-8B & 1 GPU-hour cap & \cellcolor[HTML]{F4A56E}55.8 & \cellcolor[HTML]{F4A56E}84.0 & \cellcolor[HTML]{A6CAE8}86.1 & \cellcolor[HTML]{F6BD96}45.8 & \cellcolor[HTML]{F4A56E}20.5 & \cellcolor[HTML]{F4A56E}45.7 & \cellcolor[HTML]{F4A56E}88.0 & \cellcolor[HTML]{FAF3EF}61.1 & \cellcolor[HTML]{F4A56E}29.2 & \cellcolor[HTML]{F4A56E}18.2 \\
 \midrule
-PySR & -- & 1 core, 30 min & \cellcolor[HTML]{F4A56E}37.5 & \cellcolor[HTML]{F4A56E}90.7 & \cellcolor[HTML]{F4A56E}65.9 & \cellcolor[HTML]{F4A56E}40.3 & \cellcolor[HTML]{C9DEEF}98.7 & \cellcolor[HTML]{F5B07F}66.7 \\
-PySR++ & -- & 1 core, 30 min & \cellcolor[HTML]{D2E3F1}75.0 & \cellcolor[HTML]{95C0E4}98.7 & \cellcolor[HTML]{F7D4BB}71.2 & \cellcolor[HTML]{CFE1F1}63.9 & \cellcolor[HTML]{6EAADC}\textbf{100.0} & \cellcolor[HTML]{F8E2D2}70.5 \\
+PySR & -- & 1 core, 30 min & \cellcolor[HTML]{F7D1B7}65.1 & \cellcolor[HTML]{F9ECE3}90.7 & \cellcolor[HTML]{F7D6BF}64.8 & \cellcolor[HTML]{F4A56E}37.5 & \cellcolor[HTML]{B7D4EC}65.9 & \cellcolor[HTML]{FAF5F2}63.0 & \cellcolor[HTML]{8CBBE2}98.7 & \cellcolor[HTML]{F6BB92}49.1 & \cellcolor[HTML]{F7CDB0}40.3 & \cellcolor[HTML]{A6CAE8}66.7 \\
+PySR++ & -- & 1 core, 30 min & \cellcolor[HTML]{B1D1EA}82.9 & \cellcolor[HTML]{85B7E1}98.7 & \cellcolor[HTML]{80B4E0}91.7 & \cellcolor[HTML]{D2E3F1}75.0 & \cellcolor[HTML]{9EC6E6}71.2 & \cellcolor[HTML]{97C2E5}77.0 & \cellcolor[HTML]{6EAADC}\textbf{100.0} & \cellcolor[HTML]{84B6E1}77.8 & \cellcolor[HTML]{B8D4EC}63.9 & \cellcolor[HTML]{94C0E4}70.5 \\
 \midrule
-PySR & -- & 8 cores, 1 h & \cellcolor[HTML]{F8E2D2}58.3 & \cellcolor[HTML]{95C0E4}98.7 & \cellcolor[HTML]{CBDFF0}78.8 & \cellcolor[HTML]{F9E6DA}54.2 & \cellcolor[HTML]{6EAADC}\textbf{100.0} & \cellcolor[HTML]{7FB4E0}78.0 \\
-PySR++ & -- & 8 cores, 1 h & \cellcolor[HTML]{6EAADC}\textbf{95.8} & \cellcolor[HTML]{6EAADC}\textbf{100.0} & \cellcolor[HTML]{9FC6E7}81.8 & \cellcolor[HTML]{6EAADC}\textbf{76.4} & \cellcolor[HTML]{F8DCC9}97.3 & \cellcolor[HTML]{6EAADC}\textbf{78.8} \\
+PySR & -- & 8 cores, 1 h & \cellcolor[HTML]{D2E3F1}78.8 & \cellcolor[HTML]{85B7E1}98.7 & \cellcolor[HTML]{D8E6F3}78.7 & \cellcolor[HTML]{F8E2D2}58.3 & \cellcolor[HTML]{7CB2DF}78.8 & \cellcolor[HTML]{B5D3EB}73.1 & \cellcolor[HTML]{6EAADC}\textbf{100.0} & \cellcolor[HTML]{FAF3EF}61.1 & \cellcolor[HTML]{F2F5F8}54.2 & \cellcolor[HTML]{72ACDD}78.0 \\
+PySR++ & -- & 8 cores, 1 h & \cellcolor[HTML]{6EAADC}\textbf{91.5} & \cellcolor[HTML]{6EAADC}\textbf{100.0} & \cellcolor[HTML]{6EAADC}\textbf{94.4} & \cellcolor[HTML]{6EAADC}\textbf{95.8} & \cellcolor[HTML]{6EAADC}\textbf{81.8} & \cellcolor[HTML]{6EAADC}\textbf{82.4} & \cellcolor[HTML]{ADCEEA}97.3 & \cellcolor[HTML]{6EAADC}\textbf{80.6} & \cellcolor[HTML]{6EAADC}\textbf{76.4} & \cellcolor[HTML]{6EAADC}\textbf{78.8} \\
 \bottomrule
 \end{tabular}
 
 \vspace{2.5em}
 \caption{\textbf{Comparison under the LLM-SRBench protocol.} Percent of problems where \emph{every} in-distribution test point has
-relative error at most $0.1$. PySR and PySR++ are our runs (means of 3). PiT-PO is copied from its paper and the
-other rows from the LLM-SRBench paper; neither states its number of runs. Cells are shaded within each column from lowest (orange) to highest (blue); best in bold.}
+relative error at most $0.1$. PySR and PySR++ are our runs (means of 3). The unmarked PiT-PO row is copied from its paper and the
+other LLM-based rows from the LLM-SRBench paper; neither states its number of runs. $^\dagger$Our rerun of the authors' code, one seed. PiT-PO is capped at one GPU-hour per problem (about 160 of its 2{,}500 candidates, at most one training round), so its row does not measure the full method. Cells are shaded within each column from lowest (orange) to highest (blue); best in bold.}
 \begin{tabular}{lll rrrr}
 \toprule
 Method & LLM & Search budget & Mat.\ science & Chemistry & Biology & Physics \\
 \midrule
-SGA & GPT-4o-mini & 1k LLM calls & \cellcolor[HTML]{F4A56E}36.1 & \cellcolor[HTML]{F4A56E}16.7 & \cellcolor[HTML]{F4A56E}12.5 & \cellcolor[HTML]{F4A56E}9.1 \\
-LaSR & GPT-4o-mini & 1k LLM calls & \cellcolor[HTML]{D2E3F1}72.0 & \cellcolor[HTML]{F8E3D4}38.9 & \cellcolor[HTML]{F6BD96}20.8 & \cellcolor[HTML]{FAF7F5}31.8 \\
-LLM-SR & GPT-4o-mini & 1k LLM calls & \cellcolor[HTML]{81B5E0}88.3 & \cellcolor[HTML]{E1EBF5}52.8 & \cellcolor[HTML]{F7D6BE}29.2 & \cellcolor[HTML]{E3EDF5}36.4 \\
-LLM-SR & Llama-3.1-8B & 1k LLM calls & \cellcolor[HTML]{82B5E0}88.1 & \cellcolor[HTML]{A1C7E7}66.7 & \cellcolor[HTML]{AACCE9}58.3 & \cellcolor[HTML]{F1F5F8}34.1 \\
-PiT-PO & Llama-3.1-8B & 2.5k iterations & \cellcolor[HTML]{6EAADC}\textbf{92.0} & \cellcolor[HTML]{6EAADC}\textbf{77.8} & \cellcolor[HTML]{6EAADC}\textbf{70.8} & \cellcolor[HTML]{C9DEEF}40.9 \\
+SGA & GPT-4o-mini & 1k LLM calls & \cellcolor[HTML]{F4A56E}36.1 & \cellcolor[HTML]{F4A56E}16.7 & \cellcolor[HTML]{F4A56E}12.5 & \cellcolor[HTML]{F5AD7B}9.1 \\
+LaSR & GPT-4o-mini & 1k LLM calls & \cellcolor[HTML]{D2E3F1}72.0 & \cellcolor[HTML]{F8E3D4}38.9 & \cellcolor[HTML]{F6BD96}20.8 & \cellcolor[HTML]{F8F9FA}31.8 \\
+LLM-SR & GPT-4o-mini & 1k LLM calls & \cellcolor[HTML]{81B5E0}88.3 & \cellcolor[HTML]{E1EBF5}52.8 & \cellcolor[HTML]{F7D6BE}29.2 & \cellcolor[HTML]{DEEAF4}36.4 \\
+LLM-SR & Llama-3.1-8B & 1k LLM calls & \cellcolor[HTML]{82B5E0}88.1 & \cellcolor[HTML]{A1C7E7}66.7 & \cellcolor[HTML]{AACCE9}58.3 & \cellcolor[HTML]{EBF1F7}34.1 \\
+PiT-PO & Llama-3.1-8B & 2.5k iterations & \cellcolor[HTML]{6EAADC}\textbf{92.0} & \cellcolor[HTML]{6EAADC}\textbf{77.8} & \cellcolor[HTML]{6EAADC}\textbf{70.8} & \cellcolor[HTML]{C4DBEE}40.9 \\
 \midrule
-PySR & -- & 1 core, 30 min & \cellcolor[HTML]{F8D9C4}53.3 & \cellcolor[HTML]{F8DBC7}36.1 & \cellcolor[HTML]{F7CEB1}26.4 & \cellcolor[HTML]{F1F5F8}34.1 \\
-PySR++ & -- & 1 core, 30 min & \cellcolor[HTML]{F9EEE6}60.0 & \cellcolor[HTML]{B6D3EC}62.0 & \cellcolor[HTML]{F3F6F9}43.1 & \cellcolor[HTML]{C4DBEE}41.7 \\
+RESTART$^\dagger$ & Qwen3-8B & 1k LLM samples & \cellcolor[HTML]{F4A56E}36.0 & \cellcolor[HTML]{F7D3BA}33.3 & \cellcolor[HTML]{F6BD96}20.8 & \cellcolor[HTML]{F6BC95}13.6 \\
+PiT-PO$^\dagger$ & Llama-3.1-8B & 1 GPU-hour cap & \cellcolor[HTML]{F7D6BE}52.0 & \cellcolor[HTML]{D4E4F2}55.6 & \cellcolor[HTML]{F8E2D2}33.3 & \cellcolor[HTML]{F4A56E}6.8 \\
+\midrule
+PySR & -- & 1 core, 30 min & \cellcolor[HTML]{F8DAC4}53.3 & \cellcolor[HTML]{F8DBC7}36.1 & \cellcolor[HTML]{F7CEB1}26.4 & \cellcolor[HTML]{EBF1F7}34.1 \\
+PySR++ & -- & 1 core, 30 min & \cellcolor[HTML]{F9EEE6}60.0 & \cellcolor[HTML]{B6D3EC}62.0 & \cellcolor[HTML]{F3F6F9}43.1 & \cellcolor[HTML]{C0D9EE}41.7 \\
 \midrule
 PySR & -- & 8 cores, 1 h & \cellcolor[HTML]{D2E3F1}72.0 & \cellcolor[HTML]{EDF3F7}50.0 & \cellcolor[HTML]{F9F2ED}38.9 & \cellcolor[HTML]{6EAADC}\textbf{56.1} \\
-PySR++ & -- & 8 cores, 1 h & \cellcolor[HTML]{C5DCEF}74.7 & \cellcolor[HTML]{84B6E1}73.1 & \cellcolor[HTML]{96C1E5}62.5 & \cellcolor[HTML]{6EAADC}\textbf{56.1} \\
+PySR++ & -- & 8 cores, 1 h & \cellcolor[HTML]{C4DBEF}74.7 & \cellcolor[HTML]{84B6E1}73.1 & \cellcolor[HTML]{96C1E5}62.5 & \cellcolor[HTML]{6EAADC}\textbf{56.1} \\
 \bottomrule
 \end{tabular}
 \end{table}
